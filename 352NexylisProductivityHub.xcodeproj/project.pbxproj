@@ -25,10 +25,14 @@
 		82FCFE30CA0BADBE8BE60B49 /* CorkSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93A08BDE3831BA3CD46A5AB5 /* CorkSettingsView.swift */; };
 		9B2E47C1D8F34A05B6C31E77 /* BoardStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7A18F2E6C049B1A4D82E90 /* BoardStatsView.swift */; };
 		A027B6ED81D868FB548B2E09 /* PinBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2475EEB2AFABCCFB7E2BCDD /* PinBanner.swift */; };
+		A7E31C90B4D26F58E1A0C3D5 /* SetupResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F42D01A5E37B69F2B1D4E6 /* SetupResolver.swift */; };
 		B0FCF4B9978A9C4EC1DC10BA /* HabitEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94AF3F001FB4618A74DE12D5 /* HabitEditorSheet.swift */; };
+		B8F42D01A5E37B69F2C1E5F7 /* RemoteEntryProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9A53E12B6F48C70A3C2E5F8 /* RemoteEntryProbe.swift */; };
 		BD32467C0897B0D2B2CEFE1A /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D79FB8B6366068CF1441795 /* AppLinks.swift */; };
 		BFEF771B457E51AFC5C53B41 /* Palette.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70EAC013CFDD8593CB2BA02 /* Palette.swift */; };
 		C4F19A82D6E34B7F8A21C0D3 /* BoardFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8E31C47B2D14F6A9C80E1B5 /* BoardFeedback.swift */; };
+		C9A53E12B6F48C70A3D2F6A9 /* LaunchSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B64F23C7A59D81B4D3F6B0 /* LaunchSessionStore.swift */; };
+		D0B64F23C7A59D81B4E3A7C1 /* WebDocumentSurfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1C75A34D8B60E92C5E4A7D2 /* WebDocumentSurfaceView.swift */; };
 		D1E48B70C9F24A6D8B35E7C1 /* HabitReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D20E91A5C84E3B9F12D4A6 /* HabitReminders.swift */; };
 		D1F2B29C9BF2FC591EAFB23B /* PinEditorSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D579650E39F629AF3587AD6F /* PinEditorSheet.swift */; };
 		E9B97E6652F6D946075A86F9 /* StickyNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F5A19CB4C96D14DA02A888B /* StickyNote.swift */; };
@@ -55,15 +59,19 @@
 		98E126F5E690E2C0A815D3AC /* BoardStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardStore.swift; sourceTree = "<group>"; };
 		A8E31C47B2D14F6A9C80E1B5 /* BoardFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardFeedback.swift; sourceTree = "<group>"; };
 		B7D20E91A5C84E3B9F12D4A6 /* HabitReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitReminders.swift; sourceTree = "<group>"; };
+		C8F42D01A5E37B69F2B1D4E6 /* SetupResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupResolver.swift; sourceTree = "<group>"; };
 		CE0744660CA04FD44E284950 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D2475EEB2AFABCCFB7E2BCDD /* PinBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinBanner.swift; sourceTree = "<group>"; };
 		D44E586A4C61E236CEC69845 /* CorkHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CorkHeader.swift; sourceTree = "<group>"; };
 		D579650E39F629AF3587AD6F /* PinEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinEditorSheet.swift; sourceTree = "<group>"; };
 		D70EAC013CFDD8593CB2BA02 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
+		D9A53E12B6F48C70A3C2E5F8 /* RemoteEntryProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteEntryProbe.swift; sourceTree = "<group>"; };
 		DA9A1805F5AF20EBCF4CA5BB /* ScreenBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBackground.swift; sourceTree = "<group>"; };
 		DFA17758608A7BB96E59DE88 /* PulseTimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseTimerView.swift; sourceTree = "<group>"; };
+		E0B64F23C7A59D81B4D3F6B0 /* LaunchSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchSessionStore.swift; sourceTree = "<group>"; };
 		E2F59C81B0A74D5E9C46F8A3 /* ShutdownSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShutdownSheet.swift; sourceTree = "<group>"; };
 		EE5413ED31E391C296B0289E /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		F1C75A34D8B60E92C5E4A7D2 /* WebDocumentSurfaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebDocumentSurfaceView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -174,6 +182,7 @@
 				4E436001D10AA48D45CF3C1B /* Models */,
 				FAA28377A3B53E74E5840423 /* Persistence */,
 				4D89FCEF3B0837EF3151D419 /* Resources */,
+				A2D86B45E9C71F03D6F5B8E3 /* setup */,
 				F4D4AE4D478F5E5CD19EB4D1 /* Theme */,
 				40E488F0E73C374280C04B17 /* Utilities */,
 				6D16C2651AF57098B429A056 /* Views */,
@@ -204,6 +213,17 @@
 				7872DFBBF747D493E5B81FE9 /* 352NexylisProductivityHub.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A2D86B45E9C71F03D6F5B8E3 /* setup */ = {
+			isa = PBXGroup;
+			children = (
+				E0B64F23C7A59D81B4D3F6B0 /* LaunchSessionStore.swift */,
+				D9A53E12B6F48C70A3C2E5F8 /* RemoteEntryProbe.swift */,
+				C8F42D01A5E37B69F2B1D4E6 /* SetupResolver.swift */,
+				F1C75A34D8B60E92C5E4A7D2 /* WebDocumentSurfaceView.swift */,
+			);
+			path = setup;
 			sourceTree = "<group>";
 		};
 		E51A8C2B7D4F4E90B3A16C20 /* Stats */ = {
@@ -325,6 +345,10 @@
 				4BC71E83A9879164413BECED /* PulseTimerView.swift in Sources */,
 				B0FCF4B9978A9C4EC1DC10BA /* HabitEditorSheet.swift in Sources */,
 				3FB3752A7B33C13D6A9BBC24 /* StreakLogView.swift in Sources */,
+				A7E31C90B4D26F58E1A0C3D5 /* SetupResolver.swift in Sources */,
+				B8F42D01A5E37B69F2C1E5F7 /* RemoteEntryProbe.swift in Sources */,
+				C9A53E12B6F48C70A3D2F6A9 /* LaunchSessionStore.swift in Sources */,
+				D0B64F23C7A59D81B4E3A7C1 /* WebDocumentSurfaceView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,13 +473,12 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Nexylis Productivity Hub";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.der.n3xyl1spr0d7ct1v1tyh7b;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -480,13 +503,12 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Nexylis Productivity Hub";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.der.n3xyl1spr0d7ct1v1tyh7b;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
