@@ -1,13 +1,13 @@
 import SwiftUI
-import UIKit
 
 struct CorkSettingsView: View {
     @EnvironmentObject private var store: BoardStore
     @Environment(\.dismiss) private var dismiss
     @State private var confirmReset = false
+    @State private var path: [AppLinks] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     settingsToggle(
@@ -32,10 +32,10 @@ struct CorkSettingsView: View {
                         AppLinks.rateApp()
                     }
                     settingsCard(title: "Privacy", detail: "How desk data stays on-device.", tilt: 0) {
-                        open(AppLinks.privacy.rawValue)
+                        path.append(.privacy)
                     }
                     settingsCard(title: "Terms", detail: "Ground rules for this desk.", tilt: 1.6) {
-                        open(AppLinks.terms.rawValue)
+                        path.append(.terms)
                     }
                     settingsCard(title: "Reset All Data", detail: "Clears signals, cadence, seals, and tags.", tilt: 0, destructive: true) {
                         confirmReset = true
@@ -46,6 +46,15 @@ struct CorkSettingsView: View {
             .studioBackdrop()
             .navigationTitle("Signal Desk")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: AppLinks.self) { link in
+                if let url = link.url {
+                    WebDocumentSurfaceView(url: url) {
+                        path.removeAll()
+                    }
+                    .navigationTitle(link.title)
+                    .navigationBarTitleDisplayMode(.inline)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }
@@ -104,10 +113,5 @@ struct CorkSettingsView: View {
             }
             .tint(Palette.primary)
         }
-    }
-
-    private func open(_ value: String) {
-        guard let url = URL(string: value) else { return }
-        UIApplication.shared.open(url)
     }
 }

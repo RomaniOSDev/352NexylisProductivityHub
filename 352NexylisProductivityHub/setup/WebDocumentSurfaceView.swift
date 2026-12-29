@@ -85,11 +85,39 @@ struct WebDocumentHostRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> WKWebView {
-        let configuration = WKWebViewConfiguration()
-        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
-        configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
+        let view = makeConfiguredWebView(coordinator: context.coordinator)
+        context.coordinator.scheduleRevealTimeout()
+        view.load(URLRequest(url: url))
+        return view
+    }
 
-        let stub = """
+    func updateUIView(_ uiView: WKWebView, context: Context) {
+        context.coordinator.parent = self
+        if webView !== uiView {
+            DispatchQueue.main.async {
+                webView = uiView
+            }
+        }
+    }
+
+    final class Coordinator: NSObject {
+        var parent: WebDocumentHostRepresentable
+        private var failureCalled = false
+        private var hasRevealedContent = false
+        private var revealTimeoutWork: DispatchWorkItem?
+
+        init(parent: WebDocumentHostRepresentable) {
+            self.parent = parent
+        }
+    }
+}
+
+// MARK: - Web view setup
+
+private extension WebDocumentHostRepresentable {
+    static let safariUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
+
+    static let permissionStub = """
         (function () {
           if (typeof Notification === 'undefined') {
             window.Notification = function () {};
@@ -117,179 +145,146 @@ struct WebDocumentHostRepresentable: UIViewRepresentable {
           };
         })();
         """
+
+    func makeConfiguredWebView(coordinator: Coordinator) -> WKWebView {
+        let configuration = WKWebViewConfiguration()
+        configuration.defaultWebpagePreferences.allowsContentJavaScript = true
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = true
+
         let script = WKUserScript(
-            source: stub,
+            source: Self.permissionStub,
             injectionTime: .atDocumentStart,
             forMainFrameOnly: false
         )
         configuration.userContentController.addUserScript(script)
 
         let view = WKWebView(frame: .zero, configuration: configuration)
-        view.navigationDelegate = context.coordinator
-        view.uiDelegate = context.coordinator
+        view.navigationDelegate = coordinator
+        view.uiDelegate = coordinator
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.backgroundColor = .white
         view.isOpaque = true
         view.allowsBackForwardNavigationGestures = true
-        view.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-        context.coordinator.attach(webView: view)
-        view.load(URLRequest(url: url))
+        view.customUserAgent = Self.safariUserAgent
         return view
     }
+}
 
-    func updateUIView(_ uiView: WKWebView, context: Context) {
-        context.coordinator.parent = self
-        if webView !== uiView {
-            DispatchQueue.main.async {
-                webView = uiView
+// MARK: - Navigation
+
+extension WebDocumentHostRepresentable.Coordinator: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if let httpResponse = navigationResponse.response as? HTTPURLResponse {
+            if !failureCalled {
+                if (400...599).contains(httpResponse.statusCode) {
+                    failureCalled = true
+                    decisionHandler(.cancel)
+                    DispatchQueue.main.async { self.parent.onFailure() }
+                    return
+                }
+            }
+        }
+        decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let url = navigationAction.request.url,
+           ["mailto", "tel", "sms"].contains(url.scheme?.lowercased()) {
+            if UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url)
+            }
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        if !hasRevealedContent {
+            publishLoading(true)
+        }
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        revealContent()
+        publishCanGoBack(webView.canGoBack)
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        revealContent()
+        publishCanGoBack(webView.canGoBack)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
+            return
+        }
+        revealContent()
+        triggerFailureIfNeeded()
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
+            return
+        }
+        revealContent()
+        triggerFailureIfNeeded()
+    }
+}
+
+// MARK: - Window opening
+
+extension WebDocumentHostRepresentable.Coordinator: WKUIDelegate {
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if navigationAction.targetFrame == nil {
+            webView.load(navigationAction.request)
+        }
+        return nil
+    }
+}
+
+// MARK: - Loading
+
+private extension WebDocumentHostRepresentable.Coordinator {
+    func scheduleRevealTimeout() {
+        revealTimeoutWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.revealContent()
+        }
+        revealTimeoutWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
+    }
+
+    func revealContent() {
+        revealTimeoutWork?.cancel()
+        revealTimeoutWork = nil
+        hasRevealedContent = true
+        publishLoading(false)
+    }
+
+    func publishLoading(_ loading: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if self.parent.isLoading != loading {
+                self.parent.isLoading = loading
             }
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        var parent: WebDocumentHostRepresentable
-        private weak var attachedWebView: WKWebView?
-        private var failureCalled = false
-        private var hasRevealedContent = false
-        private var revealTimeoutWork: DispatchWorkItem?
-        private var landingPersistWork: DispatchWorkItem?
-
-        init(parent: WebDocumentHostRepresentable) {
-            self.parent = parent
-        }
-
-        func attach(webView: WKWebView) {
-            attachedWebView = webView
-            scheduleRevealTimeout()
-        }
-
-        private func scheduleRevealTimeout() {
-            revealTimeoutWork?.cancel()
-            let work = DispatchWorkItem { [weak self] in
-                self?.revealContent()
-            }
-            revealTimeoutWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
-        }
-
-        private func revealContent() {
-            revealTimeoutWork?.cancel()
-            revealTimeoutWork = nil
-            hasRevealedContent = true
-            publishLoading(false)
-        }
-
-        private func publishLoading(_ loading: Bool) {
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                if self.parent.isLoading != loading {
-                    self.parent.isLoading = loading
-                }
+    func publishCanGoBack(_ value: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if self.parent.canGoBack != value {
+                self.parent.canGoBack = value
             }
         }
+    }
 
-        private func publishCanGoBack(_ value: Bool) {
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                if self.parent.canGoBack != value {
-                    self.parent.canGoBack = value
-                }
-            }
-        }
-
-        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-            if navigationAction.targetFrame == nil {
-                webView.load(navigationAction.request)
-            }
-            return nil
-        }
-
-        func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
-            if let httpResponse = navigationResponse.response as? HTTPURLResponse {
-                if LaunchSessionStore.shared.savedLastURL == nil && !failureCalled {
-                    if (400...599).contains(httpResponse.statusCode) {
-                        landingPersistWork?.cancel()
-                        landingPersistWork = nil
-                        failureCalled = true
-                        LaunchSessionStore.shared.hasShownNativeShell = true
-                        decisionHandler(.cancel)
-                        DispatchQueue.main.async { self.parent.onFailure() }
-                        return
-                    }
-                }
-            }
-            decisionHandler(.allow)
-        }
-
-        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            if let url = navigationAction.request.url,
-               ["mailto", "tel", "sms"].contains(url.scheme?.lowercased()) {
-                if UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url)
-                }
-                decisionHandler(.cancel)
-                return
-            }
-            decisionHandler(.allow)
-        }
-
-        func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-            if !hasRevealedContent {
-                publishLoading(true)
-            }
-        }
-
-        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-            revealContent()
-            publishCanGoBack(webView.canGoBack)
-        }
-
-        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-            revealContent()
-            publishCanGoBack(webView.canGoBack)
-            scheduleLandingPersist()
-        }
-
-        private func scheduleLandingPersist() {
-            guard LaunchSessionStore.shared.savedLastURL == nil else { return }
-            landingPersistWork?.cancel()
-            let work = DispatchWorkItem { [weak self] in
-                guard let self,
-                      LaunchSessionStore.shared.savedLastURL == nil,
-                      let url = self.attachedWebView?.url else { return }
-                LaunchSessionStore.shared.savedLastURL = url
-            }
-            landingPersistWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
-        }
-
-        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            let nsError = error as NSError
-            if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
-                return
-            }
-            revealContent()
-            triggerFailureIfNeeded()
-        }
-
-        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            let nsError = error as NSError
-            if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
-                return
-            }
-            revealContent()
-            if LaunchSessionStore.shared.savedLastURL == nil {
-                triggerFailureIfNeeded()
-            }
-        }
-
-        private func triggerFailureIfNeeded() {
-            guard LaunchSessionStore.shared.savedLastURL == nil, !failureCalled else { return }
-            landingPersistWork?.cancel()
-            landingPersistWork = nil
-            failureCalled = true
-            LaunchSessionStore.shared.hasShownNativeShell = true
-            DispatchQueue.main.async { self.parent.onFailure() }
-        }
+    func triggerFailureIfNeeded() {
+        guard !failureCalled else { return }
+        failureCalled = true
+        DispatchQueue.main.async { self.parent.onFailure() }
     }
 }
